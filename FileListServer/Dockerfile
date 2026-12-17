@@ -1,15 +1,15 @@
-FROM alpine/git as clone
+FROM alpine/git:latest AS clone
 WORKDIR /app
 RUN git clone https://github.com/streaming-university/rdtp.git
 
-FROM maven:3.5-jdk-8-alpine as build
+FROM maven:3.10.2-eclipse-temurin-8 AS build
 WORKDIR /app
 COPY --from=clone /app/rdtp/FileListServer /app
 RUN ["mvn", "compile"]
 RUN ["mvn", "verify"]
 RUN ["mvn", "package"]
 
-FROM openjdk:8-jre-alpine
+FROM eclipse-temurin:8-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/FileListServer-1.0.0.jar /app
 COPY --from=build /app/target/lib /app/lib

@@ -35,7 +35,7 @@ import model.ResponseType;
  * Small first-step client: request and print the server's file list over one
  * UDP path. Reliability and two-path scheduling are added in later steps.
  */
-public final class SinglePathClient implements AutoCloseable {
+public final class ClientPath implements AutoCloseable {
 
     private static final int MAX_ATTEMPTS = 3;
     private static final int MAX_CHUNK_RETRIES = 2;
@@ -113,7 +113,7 @@ public final class SinglePathClient implements AutoCloseable {
     private final DatagramSocket socket;
 
 
-    public SinglePathClient(String host, int port) throws IOException {
+    public ClientPath(String host, int port) throws IOException {
         serverAddress = InetAddress.getByName(host);
         serverPort = port;
         socket = new DatagramSocket();
@@ -333,7 +333,7 @@ public final class SinglePathClient implements AutoCloseable {
 
     private static ChunkResult requestCheckedChunk(
             String label,
-            SinglePathClient client,
+            ClientPath client,
             int fileId,
             long start,
             long end) throws IOException {
@@ -404,7 +404,7 @@ public final class SinglePathClient implements AutoCloseable {
 
     private static ChunkResult requestChunkWithRetries(
             String label,
-            SinglePathClient client,
+            ClientPath client,
             int fileId,
             ByteRange range) throws IOException {
 
@@ -449,11 +449,11 @@ public final class SinglePathClient implements AutoCloseable {
             CompletionService<PathChunkResult> completionService,
             int primaryPathIndex,
             String primaryLabel,
-            SinglePathClient primaryClient,
+            ClientPath primaryClient,
             int fileId,
             int fallbackPathIndex,
             String fallbackLabel,
-            SinglePathClient fallbackClient,
+            ClientPath fallbackClient,
             ByteRange range) {
 
         completionService.submit(() -> {
@@ -520,7 +520,7 @@ public final class SinglePathClient implements AutoCloseable {
                 || !args[0].contains(":")
                 || !args[1].contains(":")) {
             throw new IllegalArgumentException(
-                    "Usage: client.SinglePathClient "
+                    "Usage: client.ClientPath "
                             + "server_IP1:port1 server_IP2:port2");
         }
 
@@ -532,8 +532,8 @@ public final class SinglePathClient implements AutoCloseable {
         String host2 = address2[0];
         int port2 = Integer.parseInt(address2[1]);
 
-        try (SinglePathClient path5000 = new SinglePathClient(host1, port1);
-             SinglePathClient path5001 = new SinglePathClient(host2, port2)) {
+        try (ClientPath path5000 = new ClientPath(host1, port1);
+             ClientPath path5001 = new ClientPath(host2, port2)) {
 
             Scanner scanner = new Scanner(System.in);
 
